@@ -6,9 +6,7 @@
 //  Licensed under the Apache License, Version 2.0
 //
 
-#if canImport(React)
 import React
-#endif
 import Foundation
 import MobileMessaging
 

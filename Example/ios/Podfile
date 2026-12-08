@@ -1,60 +1,7 @@
-# Resolve react_native_pods.rb with node to allow for hoisting
-require Pod::Executable.execute_command('node', ['-p',
-  'require.resolve(
-    "react-native/scripts/react_native_pods.rb",
-    {paths: [process.argv[1]]},
-  )', __dir__]).strip
-
+# This example app is built with Swift Package Manager (`npx react-native spm add`).
+# React Native CLI 20.x only detects the iOS project when a Podfile exists, so this
+# file is kept for discovery only. Do not run `pod install`.
 platform :ios, '15.1'
-prepare_react_native_project!
-
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
 
 target 'Example' do
-  config = use_native_modules!
-  $WebRTCUIEnabled = true
-
-  use_react_native!(
-    :path => config[:reactNativePath],
-    # An absolute path to your application root.
-    :app_path => "#{Pod::Config.instance.installation_root}/..",
-    :hermes_enabled => true
-  )
-
-  target 'ExampleTests' do
-    inherit! :complete
-    # Pods for testing
-  end
-
-  post_install do |installer|
-
-    installer.pods_project.targets.each do |target|
- 	if (target.name&.eql?('infobip-mobile-messaging-react-native-plugin'))
-          target.build_configurations.each do |config|
-            config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = '$(inherited) COCOAPODS=1 WEBRTCUI_ENABLED=1'
-            config.build_settings['OTHER_SWIFT_FLAGS'] = '$(inherited) -D WEBRTCUI_ENABLED'
-          end
-        end
-        target.build_configurations.each do |config|
-          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
-        end
-    end
-
-    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
-    react_native_post_install(
-      installer,
-      config[:reactNativePath],
-      :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
-    )
-
-  end
-end
-
-target 'MobileMessagingNotificationServiceExtension' do
-  pod 'MobileMessagingNotificationExtension', '15.0.0'
 end

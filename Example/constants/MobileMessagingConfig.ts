@@ -32,6 +32,8 @@ const mobileMessagingConfig: MobileMessagingReactNative.Configuration = {
   inAppChatEnabled: true,
   inAppChatPushNavigationEnabled: true,
   fullFeaturedInAppsEnabled: true,
+  // In-App messages display at start, true by default. The In-App Display screen can start with it disabled.
+  fullFeaturedInAppDisplayEnabled: true,
   logging: true,
   // userDataJwt: '',
   // trustedDomains: ['example.com'],

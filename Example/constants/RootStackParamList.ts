@@ -23,6 +23,7 @@ export type RootStackParamList = {
   ChatViewMultithreadScreen: undefined;
   TestDeeplinkingScreen: undefined;
   TestDeeplinkingScreen2: undefined;
+  InAppDisplayTestScreen: undefined;
 };
 
 export type ScreenProps<Name extends keyof RootStackParamList> =

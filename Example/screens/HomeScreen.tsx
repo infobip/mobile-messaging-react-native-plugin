@@ -86,6 +86,11 @@ const featureSections: {title: string; features: Feature[]}[] = [
         title: 'Event log',
         description: 'Every event emitted by the SDK',
       },
+      {
+        screen: 'InAppDisplayTestScreen',
+        title: 'In-App Display',
+        description: 'Pause and allow In-App messages display, timed scenarios',
+      },
     ],
   },
 ];

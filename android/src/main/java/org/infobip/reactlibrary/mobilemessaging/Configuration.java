@@ -64,6 +64,8 @@ public class Configuration {
     boolean inAppChatEnabled;
     boolean inAppChatPushNavigationEnabled;
     boolean fullFeaturedInAppsEnabled;
+    // Nullable: when it's missing from the configuration, the default (true) is applied in init.
+    Boolean fullFeaturedInAppDisplayEnabled;
     Map<String, ?> messageStorage;
     boolean defaultMessageStorage;
     boolean logging;

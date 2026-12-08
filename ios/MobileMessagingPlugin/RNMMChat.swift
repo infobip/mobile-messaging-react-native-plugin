@@ -6,17 +6,13 @@
 //  Licensed under the Apache License, Version 2.0
 //
 
-#if canImport(React)
 import React
-#endif
-#if canImport(InAppChat)
 import InAppChat
-#endif
 import Foundation
 import MobileMessaging
 
 @objc(RNMMChat)
-class RNMMChat: NSObject  {
+public class RNMMChat: NSObject  {
     private var willUseJWT = false
     private var willUseChatExceptionHandler = false
     private var jwtRequestQueue: [JWTRequest] = []
@@ -216,7 +212,7 @@ class RNMMChat: NSObject  {
 }
 
 extension RNMMChat: MMInAppChatDelegate {
-    @objc func getJWT() -> String? {
+    @objc public func getJWT() -> String? {
         guard willUseJWT else { return nil }
         var jwtResult: String?
         let semaphore = DispatchSemaphore(value: 0)

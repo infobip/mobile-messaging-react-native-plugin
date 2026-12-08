@@ -12,6 +12,10 @@ export interface Spec extends TurboModule {
     // Initialization
     init(config: Object, onSuccess: () => void, onError: (error: Object) => void): void;
 
+    // In-App messages display
+    setFullFeaturedInAppDisplayEnabled(enabled: boolean, onSuccess: () => void, onError: (error: Object) => void): void;
+    getFullFeaturedInAppDisplayEnabled(onSuccess: (enabled: boolean) => void): void;
+
     // Message storage
     defaultMessageStorage_find(messageId: string, onSuccess: (message?: Object) => void, onError: (error: Object) => void): void;
     defaultMessageStorage_findAll(onSuccess: (messages: Array<Object>) => void, onError: (error: Object) => void): void;

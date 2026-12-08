@@ -163,6 +163,7 @@ class MobileMessaging {
      *		messageStorage: '<Message storage save callback>',
      *		defaultMessageStorage: true,
      *	    fullFeaturedInAppsEnabled: true,
+     *	    fullFeaturedInAppDisplayEnabled: true, // optional, set to false to pause In-App messages display until your UI is ready
      *      inAppChatPushNavigationEnabled: true,
      *		logging: <Boolean>,
      *		ios: {
@@ -209,6 +210,11 @@ class MobileMessaging {
      * @param {Function} onError. Error callback
      */
     init(config, onSuccess = function() {}, onError = function() {}) {
+        if (config.fullFeaturedInAppDisplayEnabled !== undefined && typeof config.fullFeaturedInAppDisplayEnabled !== 'boolean') {
+            onError('fullFeaturedInAppDisplayEnabled must be a boolean');
+            console.error('[RNMobileMessaging] fullFeaturedInAppDisplayEnabled must be a boolean');
+            return;
+        }
         let messageStorage = config.messageStorage;
 
         config.inAppChatPushNavigationEnabled = config.inAppChatPushNavigationEnabled === true;
@@ -866,6 +872,37 @@ class MobileMessaging {
             });
         }
         RNMMChat.setChatExceptionHandler(isHandlerPresent);
+    }
+
+    /**
+     * Pauses or allows the display of In-App messages while the app is running.
+     * While paused, In-App messages are still received and reported, but not shown. Only the most recent one (by send time)
+     * is kept, in memory, and shown once the display is allowed again and the app is in the foreground, if not expired.
+     * Already visible messages aren't closed. Mirror push notifications aren't affected. The value isn't stored: every
+     * app start uses `fullFeaturedInAppDisplayEnabled` from the configuration.
+     *
+     * @name setFullFeaturedInAppDisplayEnabled
+     * @param {Boolean} enabled whether In-App messages may be displayed
+     * @param {Function} onSuccess called once the value is applied (not when a message appears)
+     * @param {Function} onError called with an error, code NOT_INITIALIZED if `init` wasn't called yet
+     */
+    setFullFeaturedInAppDisplayEnabled(enabled, onSuccess = function() {}, onError = function() {}) {
+        if (typeof enabled !== 'boolean') {
+            onError({code: 'INVALID_ARGUMENT', description: 'enabled must be a boolean'});
+            return;
+        }
+        ReactNativeMobileMessaging.setFullFeaturedInAppDisplayEnabled(enabled, onSuccess, onError);
+    }
+
+    /**
+     * Whether In-App messages may currently be displayed. See `setFullFeaturedInAppDisplayEnabled`.
+     * Before `init`, it returns the default value, `true`.
+     *
+     * @name getFullFeaturedInAppDisplayEnabled
+     * @param {Function} onResult callback with a boolean
+     */
+    getFullFeaturedInAppDisplayEnabled(onResult) {
+        ReactNativeMobileMessaging.getFullFeaturedInAppDisplayEnabled(onResult);
     }
 
     /**

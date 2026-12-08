@@ -31,6 +31,7 @@ class RNMobileMessagingConfiguration {
         static let inAppChatEnabled = "inAppChatEnabled"
         static let inAppChatPushNavigationEnabled = "inAppChatPushNavigationEnabled"
         static let fullFeaturedInAppsEnabled = "fullFeaturedInAppsEnabled"
+        static let fullFeaturedInAppDisplayEnabled = "fullFeaturedInAppDisplayEnabled"
         static let webViewSettings = "webViewSettings"
         static let userDataJwt = "userDataJwt"
         static let backendBaseURL = "backendBaseURL"
@@ -48,6 +49,7 @@ class RNMobileMessagingConfiguration {
     let inAppChatEnabled: Bool
     let inAppChatPushNavigationEnabled: Bool
     let fullFeaturedInAppsEnabled: Bool
+    let fullFeaturedInAppDisplayEnabled: Bool
     let webViewSettings: [String: AnyObject]?
     let userDataJwt: String?
     let backendBaseURL: String?
@@ -73,6 +75,7 @@ class RNMobileMessagingConfiguration {
         self.inAppChatEnabled = rawConfig[RNMobileMessagingConfiguration.Keys.inAppChatEnabled].unwrap(orDefault: false)
         self.inAppChatPushNavigationEnabled = rawConfig[RNMobileMessagingConfiguration.Keys.inAppChatPushNavigationEnabled].unwrap(orDefault: false)
         self.fullFeaturedInAppsEnabled = rawConfig[RNMobileMessagingConfiguration.Keys.fullFeaturedInAppsEnabled].unwrap(orDefault: false)
+        self.fullFeaturedInAppDisplayEnabled = rawConfig[RNMobileMessagingConfiguration.Keys.fullFeaturedInAppDisplayEnabled].unwrap(orDefault: true)
         self.backendBaseURL = rawConfig[RNMobileMessagingConfiguration.Keys.backendBaseURL] as? String
 
         if let rawPrivacySettings = rawConfig[RNMobileMessagingConfiguration.Keys.privacySettings] as? [String: Any] {

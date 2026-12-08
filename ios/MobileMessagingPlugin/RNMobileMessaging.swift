@@ -6,12 +6,8 @@
 //  Licensed under the Apache License, Version 2.0
 //
 
-#if canImport(React)
 import React
-#endif
-#if canImport(MobileMessagingInbox)
 import MobileMessagingInbox
-#endif
 import Foundation
 import MobileMessaging
 
@@ -20,14 +16,14 @@ import MobileMessaging
 var isEarlyStartPerformed = false;
 
 @objc(ReactNativeMobileMessaging)
-class ReactNativeMobileMessaging: RCTEventEmitter  {
+public class ReactNativeMobileMessaging: RCTEventEmitter  {
     private(set) static weak var shared: ReactNativeMobileMessaging?
     private var messageStorageAdapter: MessageStorageAdapter?
     private var eventsManager: RNMobileMessagingEventsManager?
     private var isStarted: Bool = false
     
     @objc
-    override func supportedEvents() -> [String]! {
+    public override func supportedEvents() -> [String]! {
         return [
             EventName.tokenReceived,
             EventName.registrationUpdated,
@@ -54,18 +50,20 @@ class ReactNativeMobileMessaging: RCTEventEmitter  {
         ]
     }
     
-    override func startObserving() {
+    public override func startObserving() {
         eventsManager?.startObserving()
         super.startObserving()
     }
     
-    override func stopObserving() {
+    public override func stopObserving() {
         eventsManager?.stopObserving()
         super.stopObserving()
     }
     
-    override func sendEvent(withName name: String!, body: Any!) {
-        guard let _eventsManager = eventsManager, _eventsManager.hasEventListeners == true else {
+    public override func sendEvent(withName name: String!, body: Any!) {
+        // The early start runs while the module is created, before React Native sets callableJSModules. Logs of that start
+        // (e.g. a disabled In-App display) are sent from there, and RCTEventEmitter asserts on them in debug builds.
+        guard let _eventsManager = eventsManager, _eventsManager.hasEventListeners == true, callableJSModules != nil else {
             return
         }
         super.sendEvent(withName: name, body: body)
@@ -86,7 +84,7 @@ class ReactNativeMobileMessaging: RCTEventEmitter  {
     }
         
     @objc
-    override static func requiresMainQueueSetup() -> Bool {
+    public override static func requiresMainQueueSetup() -> Bool {
         return true
     }
     
@@ -114,8 +112,13 @@ class ReactNativeMobileMessaging: RCTEventEmitter  {
         
         let successCallback: RCTResponseSenderBlock = { [weak self] response in
             RNMobileMessagingConfiguration.saveConfigToDefaults(rawConfig: userConfigDict)
-            self?.isStarted = true
-            onSuccess(response)
+            DispatchQueue.main.async {
+                // init can reuse an SDK that is already running (early start, JS reload). Each init starts from the
+                // configured In-App display value, the same as Android, where init builds the SDK again.
+                MobileMessaging.setFullFeaturedInAppDisplayEnabled(configuration.fullFeaturedInAppDisplayEnabled)
+                self?.isStarted = true
+                onSuccess(response)
+            }
         }
 
         let cachedConfigDict = RNMobileMessagingConfiguration.getRawConfigFromDefaults()
@@ -222,6 +225,8 @@ class ReactNativeMobileMessaging: RCTEventEmitter  {
         if configuration.fullFeaturedInAppsEnabled {
             mobileMessaging = mobileMessaging.withFullFeaturedInApps()
         }
+        // Also used by the early start from the cached configuration, so the start value applies before JS is running.
+        mobileMessaging = mobileMessaging.withFullFeaturedInAppDisplayEnabled(configuration.fullFeaturedInAppDisplayEnabled)
         
         if let webViewSettings = configuration.webViewSettings {
             mobileMessaging.webViewSettings.configureWith(rawConfig: webViewSettings)
@@ -252,6 +257,32 @@ class ReactNativeMobileMessaging: RCTEventEmitter  {
         return configurationChanged || applicationCodeChanged
     }
     
+    /*In-App messages display*/
+
+    // `isStarted` is set once `init` has completed. The early start from the cached configuration doesn't count: `init`
+    // applies the configured value again, so before it a set would be lost and a get could return a stale value.
+
+    @objc(setFullFeaturedInAppDisplayEnabled:onSuccess:onError:)
+    func setFullFeaturedInAppDisplayEnabled(_ enabled: Bool, onSuccess: @escaping RCTResponseSenderBlock, onError: @escaping RCTResponseSenderBlock) {
+        DispatchQueue.main.async {
+            guard self.isStarted, MobileMessaging.sharedInstance != nil else {
+                onError([["code": "NOT_INITIALIZED", "description": "Initialize MobileMessaging before changing the In-App messages display"]])
+                return
+            }
+            MobileMessaging.setFullFeaturedInAppDisplayEnabled(enabled)
+            // Called once the value is applied, not when an In-App message appears.
+            onSuccess(nil)
+        }
+    }
+
+    @objc(getFullFeaturedInAppDisplayEnabled:)
+    func getFullFeaturedInAppDisplayEnabled(_ onSuccess: @escaping RCTResponseSenderBlock) {
+        DispatchQueue.main.async {
+            // Before init, the default value, the same as Android.
+            onSuccess([self.isStarted ? MobileMessaging.isFullFeaturedInAppDisplayEnabled : true])
+        }
+    }
+
     /*User Profile Management*/
     
     @objc(saveUser:onSuccess:onError:)

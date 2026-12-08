@@ -6,17 +6,15 @@
 //  Licensed under the Apache License, Version 2.0
 //
 
-#if canImport(React)
 import React
-#endif
-#if canImport(WebRTCUI)
+#if WEBRTCUI_ENABLED
 import WebRTCUI
 #endif
 import Foundation
 import MobileMessaging
 
 @objc(RNMMWebRTCUI)
-class RNMMWebRTCUI: NSObject {
+public class RNMMWebRTCUI: NSObject {
 
 #if WEBRTCUI_ENABLED
     private func handleCalls(
@@ -57,7 +55,7 @@ class RNMMWebRTCUI: NSObject {
         let identityMode: MMWebRTCIdentityMode = identity.isEmpty ? .default : .custom(identity)
         handleCalls(identityMode, onSuccess: onSuccess, onError: onError)
 #else
-        MMLogDebug("[WebRTCUI] Not imported properly in podfile: library cannot be used.")
+        MMLogDebug("[WebRTCUI] Not linked. Set infobipMobileMessaging.webRTCUI to true in the app package.json and regenerate the Swift package integration.")
         onError([NSError(type: .NotSupported).reactNativeObject])
 #endif
     }
@@ -70,7 +68,7 @@ class RNMMWebRTCUI: NSObject {
 #if WEBRTCUI_ENABLED
         handleCalls(.inAppChat, onSuccess: onSuccess, onError: onError)
 #else
-        MMLogDebug("[WebRTCUI] Not imported properly in podfile: library cannot be used.")
+        MMLogDebug("[WebRTCUI] Not linked. Set infobipMobileMessaging.webRTCUI to true in the app package.json and regenerate the Swift package integration.")
         onError([NSError(type: .NotSupported).reactNativeObject])
 #endif
     }
@@ -92,7 +90,7 @@ class RNMMWebRTCUI: NSObject {
             }
         })
 #else
-        MMLogError("[WebRTCUI] Not imported properly in podfile: library cannot be used")
+        MMLogError("[WebRTCUI] Not linked. Set infobipMobileMessaging.webRTCUI to true in the app package.json and regenerate the Swift package integration.")
         onError([NSError(type: .NotSupported).reactNativeObject])
 #endif
     }

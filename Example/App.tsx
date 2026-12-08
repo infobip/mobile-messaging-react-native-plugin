@@ -6,7 +6,7 @@
 //  Licensed under the Apache License, Version 2.0
 //
 
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   NavigationContainer,
   createNavigationContainerRef,
@@ -14,7 +14,6 @@ import {
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {mobileMessaging} from 'infobip-mobile-messaging-react-native-plugin';
 
-import mobileMessagingConfig from './constants/MobileMessagingConfig';
 import type {RootStackParamList} from './constants/RootStackParamList';
 import Colors from './constants/Colors';
 import EventLogStore from './constants/EventLogStore';
@@ -34,13 +33,12 @@ import ChatViewCustomLayoutScreen from './screens/chat/ChatViewCustomLayoutScree
 import ChatViewMultithreadScreen from './screens/chat/ChatViewMultithreadScreen';
 import TestDeeplinkingScreen from './screens/TestDeeplinkingScreen';
 import TestDeeplinkingScreen2 from './screens/TestDeeplinkingScreen2';
+import InAppDisplayTestScreen from './screens/InAppDisplayTestScreen';
+import inAppDisplayMonitor from './inAppDisplay/InAppDisplayMonitor';
+import LockScreen from './inAppDisplay/LockScreen';
 
-// Initialize once, before any screen calls the SDK.
-mobileMessaging.init(
-  mobileMessagingConfig,
-  () => console.log('MobileMessaging started'),
-  error => console.log('MobileMessaging error: ' + JSON.stringify(error)),
-);
+// Initialize once, before any screen calls the SDK. The In-App Display screen's startup settings are read first.
+const sdkStarted = inAppDisplayMonitor.startMobileMessaging();
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
@@ -73,6 +71,14 @@ const swipeableListOptions = {fullScreenGestureEnabled: false};
 const App: React.FC = () => {
   useEventLogRecording();
   const onNavigationReady = useDeeplinkNavigation(navigationRef);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    sdkStarted.finally(() => setReady(true));
+  }, []);
+
+  if (!ready) {
+    return null;
+  }
 
   return (
     <NavigationContainer ref={navigationRef} onReady={onNavigationReady}>
@@ -155,7 +161,13 @@ const App: React.FC = () => {
           component={TestDeeplinkingScreen2}
           options={{title: 'Test deeplinking 2'}}
         />
+        <Stack.Screen
+          name="InAppDisplayTestScreen"
+          component={InAppDisplayTestScreen}
+          options={{title: 'In-App Display'}}
+        />
       </Stack.Navigator>
+      <LockScreen />
     </NavigationContainer>
   );
 };

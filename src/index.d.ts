@@ -43,6 +43,12 @@ declare namespace MobileMessagingReactNative {
         inAppChatPushNavigationEnabled?: boolean;
         fullFeaturedInAppsEnabled?: boolean;
         /**
+         * Whether In-App messages may be displayed from the start, true by default. It only controls the display, so
+         * `fullFeaturedInAppsEnabled` is still needed. Set it to false to pause the display until your UI is ready,
+         * for example until the user has logged in, and allow it with `setFullFeaturedInAppDisplayEnabled(true)`.
+         */
+        fullFeaturedInAppDisplayEnabled?: boolean;
+        /**
          * Message storage save callback
          */
         messageStorage?: CustomMessageStorage;
@@ -724,6 +730,28 @@ declare namespace MobileMessagingReactNative {
          * Registering for POST_NOTIFICATIONS permission for Android 13+
          */
         registerForAndroidRemoteNotifications(): void;
+
+        /**
+         * Pauses or allows the display of In-App messages while the app is running.
+         *
+         * While paused, In-App messages are still received, their delivery is reported and `messageReceived` is
+         * triggered, but they aren't shown. Only the most recent one (by send time) is kept, in memory, and it's shown
+         * once the display is allowed again and the app is in the foreground, if it hasn't expired. Pausing doesn't
+         * close a message that is already on the screen. Mirror push notifications aren't affected.
+         *
+         * The value isn't stored: every app start uses `fullFeaturedInAppDisplayEnabled` from the configuration.
+         * @param enabled whether In-App messages may be displayed
+         * @param onSuccess called once the value is applied, not when a message appears
+         * @param onError called with an error, code `NOT_INITIALIZED` if `init` wasn't called yet
+         */
+        setFullFeaturedInAppDisplayEnabled(enabled: boolean, onSuccess?: () => void, onError?: (error: MobileMessagingError) => void): void;
+
+        /**
+         * Whether In-App messages may currently be displayed. See `setFullFeaturedInAppDisplayEnabled`.
+         * Before `init`, it returns the default value, `true`.
+         * @param onResult callback with the current value
+         */
+        getFullFeaturedInAppDisplayEnabled(onResult: (enabled: boolean) => void): void;
 
         /**
          * This method is iOS only and it has no effect in Android.

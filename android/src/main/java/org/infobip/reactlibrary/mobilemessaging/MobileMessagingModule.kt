@@ -40,6 +40,16 @@ class MobileMessagingModule(reactContext: ReactApplicationContext) : NativeMobil
         service.init(config, successCallback, errorCallback)
     }
 
+    // In-App messages display
+    override fun setFullFeaturedInAppDisplayEnabled(enabled: Boolean, onSuccess: Callback, onError: Callback) {
+        RNMMLogger.d(TAG, "setFullFeaturedInAppDisplayEnabled: $enabled")
+        service.setFullFeaturedInAppDisplayEnabled(enabled, onSuccess, onError)
+    }
+
+    override fun getFullFeaturedInAppDisplayEnabled(onSuccess: Callback) {
+        service.getFullFeaturedInAppDisplayEnabled(onSuccess)
+    }
+
     // Default message storage
     override fun defaultMessageStorage_find(messageId: String, onSuccess: Callback, onError: Callback) {
         RNMMLogger.d(TAG, "defaultMessageStorage_find...")

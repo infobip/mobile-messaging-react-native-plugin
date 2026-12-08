@@ -31,6 +31,8 @@ import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.ReadableType
+import com.facebook.react.bridge.UiThreadUtil
+import com.facebook.react.common.LifecycleState
 import com.facebook.react.modules.core.PermissionAwareActivity
 import com.facebook.react.modules.core.PermissionListener
 import com.google.android.gms.common.ConnectionResult
@@ -42,6 +44,7 @@ import org.infobip.mobile.messaging.Event
 import org.infobip.mobile.messaging.Installation
 import org.infobip.mobile.messaging.Message
 import org.infobip.mobile.messaging.MobileMessaging
+import org.infobip.mobile.messaging.MobileMessagingCore
 import org.infobip.mobile.messaging.MobileMessagingProperty
 import org.infobip.mobile.messaging.NotificationSettings
 import org.infobip.mobile.messaging.SuccessPending
@@ -245,6 +248,50 @@ class ReactNativeMobileMessagingService(
 
     private val chatBroadcastReceiverIntentFilter: IntentFilter by lazy { RNMMChatService.getChatBroadcastIntentFilter() }
 
+    fun setFullFeaturedInAppDisplayEnabled(enabled: Boolean, onSuccess: Callback, onError: Callback) {
+        // Before init the value would be overwritten by the one from the configuration when init builds the SDK.
+        if (ConfigCache.configuration == null) {
+            onError.invoke(Utils.callbackErrorWithStringErrorCode("Initialize MobileMessaging before changing the In-App messages display", "NOT_INITIALIZED"))
+            return
+        }
+        try {
+            MobileMessaging.getInstance(reactContext).setFullFeaturedInAppDisplayEnabled(enabled)
+            // Called once the value is applied, not when an In-App message appears.
+            onSuccess.invoke()
+        } catch (e: Exception) {
+            onError.invoke(Utils.callbackErrorWithStringErrorCode(e.message, "NOT_INITIALIZED"))
+        }
+    }
+
+    fun getFullFeaturedInAppDisplayEnabled(onSuccess: Callback) {
+        val configuration = ConfigCache.configuration
+        // Before init, the default value without creating the SDK instance, the same as iOS.
+        if (configuration == null) {
+            onSuccess.invoke(true)
+            return
+        }
+        try {
+            onSuccess.invoke(MobileMessaging.getInstance(reactContext).isFullFeaturedInAppDisplayEnabled)
+        } catch (e: Exception) {
+            RNMMLogger.e(Utils.TAG, "Reading the In-App messages display failed: ${e.message}")
+            onSuccess.invoke(configuration.fullFeaturedInAppDisplayEnabled ?: true)
+        }
+    }
+
+    /**
+     * The SDK learns which Activity is in the foreground from its Activity lifecycle callbacks. In React Native the SDK is
+     * built from JS, after MainActivity was already resumed, so it would miss that until the app goes to background and
+     * back: In-App messages, including the ones waiting for the display to be enabled, wouldn't show in the first session
+     * after a cold start. Report the resumed Activity, the same way the Flutter and Cordova plugins do.
+     */
+    private fun notifySdkAboutResumedActivity() {
+        UiThreadUtil.runOnUiThread {
+            val activity = reactContext.currentActivity ?: return@runOnUiThread
+            if (reactContext.lifecycleState != LifecycleState.RESUMED) return@runOnUiThread
+            MobileMessagingCore.getInstance(activity.applicationContext).activityLifecycleMonitor?.onActivityResumed(activity)
+        }
+    }
+
     fun init(args: ReadableMap, successCallback: Callback, errorCallback: Callback) {
         try {
             validateTrustedDomains(args)
@@ -282,6 +329,7 @@ class ReactNativeMobileMessagingService(
             if (configuration.fullFeaturedInAppsEnabled) {
                 builder.withFullFeaturedInApps()
             }
+            builder.withFullFeaturedInAppDisplayEnabled(configuration.fullFeaturedInAppDisplayEnabled ?: true)
             if (configuration.privacySettings.userDataPersistingDisabled) {
                 builder.withoutStoringUserData()
             }
@@ -371,6 +419,7 @@ class ReactNativeMobileMessagingService(
                     RNMMLogger.e(Utils.TAG, "Cannot start SDK: ${e.get()} errorCode: $googleErrorCode")
                 }
             })
+            notifySdkAboutResumedActivity()
 
             if (configuration.inAppChatEnabled) {
                 val chat = InAppChat.getInstance(context)
