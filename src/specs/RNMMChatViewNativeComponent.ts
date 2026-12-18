@@ -24,11 +24,12 @@ interface NativeCommands {
     add: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
     remove: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
     setExceptionHandler: (viewRef: React.ElementRef<HostComponent<NativeProps>>, isHandlerPresent: boolean) => void;
+    setUIMode: (viewRef: React.ElementRef<HostComponent<NativeProps>>, mode: string) => void;
     showThreadsList: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
 }
 
 export const Commands: NativeCommands = codegenNativeCommands<NativeCommands>({
-    supportedCommands: ['add', 'remove', 'setExceptionHandler', 'showThreadsList'],
+    supportedCommands: ['add', 'remove', 'setExceptionHandler', 'showThreadsList', 'setUIMode'],
 });
 
 export default codegenNativeComponent<NativeProps>(

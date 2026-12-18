@@ -25,6 +25,7 @@ import org.infobip.mobile.messaging.chat.core.MultithreadStrategy
 import org.infobip.mobile.messaging.chat.core.widget.LivechatWidgetLanguage
 import org.infobip.mobile.messaging.chat.core.InAppChatEvent
 import org.infobip.mobile.messaging.chat.view.InAppChatErrorsHandler
+import org.infobip.mobile.messaging.chat.view.styles.InAppChatUiMode
 import org.infobip.mobile.messaging.chat.view.styles.PluginChatCustomization
 import org.infobip.mobile.messaging.mobileapi.MobileMessagingError
 import org.infobip.mobile.messaging.mobileapi.Result
@@ -35,6 +36,7 @@ import com.facebook.react.bridge.ReactContext
 
 import java.io.IOException
 import java.net.URL
+import java.util.Locale
 import java.util.Queue
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
@@ -175,6 +177,12 @@ class RNMMChatService(
                 onError.invoke(Utils.callbackError(t.message, null))
             }
          )
+    }
+
+    fun setUIMode(mode: String) {
+        runCatchingExceptions("setUIMode()", arrayOf(mode)) {
+            inAppChat.setUiMode(InAppChatUiMode.valueOf(mode.uppercase(Locale.ROOT)))
+        }
     }
 
     fun setWidgetTheme(widgetTheme: String?) {

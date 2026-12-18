@@ -668,7 +668,8 @@ class MobileMessaging {
     };
 
     /**
-     * Set custom style of In-app chat
+     * Set custom style of the legacy In-app chat design.
+     * @deprecated Legacy design only. Use the new design with setUIMode() instead.
      * @param customization various colors in hex format, texts, margins etc.
      * example:
      * {
@@ -683,7 +684,20 @@ class MobileMessaging {
     };
 
     /**
-    * Set widget theme for In-app chat messages
+     * Set the In-app chat color mode before opening chat on Android.
+     * On iOS, also updates the current chat. Use ChatView's setUIMode() for an attached Android view.
+     * @param {'auto'|'light'|'dark'} mode
+     */
+    setUIMode(mode) {
+        if (!['auto', 'light', 'dark'].includes(mode)) {
+            throw new TypeError('Chat UI mode must be auto, light, or dark');
+        }
+        RNMMChat.setUIMode(mode);
+    }
+
+    /**
+    * Set widget theme for legacy In-app chat messages.
+    * @deprecated Legacy design only. Use the new design with setUIMode() instead.
     * @param widgetTheme the name of the existing widget theme to be applied to customize the chat messages.
     */
     setWidgetTheme(widgetTheme) {

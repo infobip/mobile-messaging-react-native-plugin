@@ -17,6 +17,7 @@ export interface Spec extends TurboModule {
     setLanguage(localeString: string, onSuccess: (lang: string) => void, onError: (error: Object) => void): void;
     sendContextualData(data: string, multithreadStrategyFlag: string, onSuccess: () => void, onError: (error: Object) => void): void;
     setWidgetTheme(widgetTheme: string | null): void;
+    setUIMode(mode: string): void;
     setChatCustomization(map: {[key: string]: string} | null): void;
     setChatPushTitle(title: string | null): void;
     setChatPushBody(body: string | null): void;

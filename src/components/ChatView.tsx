@@ -14,12 +14,13 @@
  *
  * Usage:
  *  const chatRef = useRef<ChatViewHandle>(null);
- *  <ChatView ref={chatRef} sendButtonColor="#3478F6" style={{ flex: 1 }} />;
+ *  <ChatView ref={chatRef} style={{ flex: 1 }} />;
  *  chatRef.current?.showThreadsList();
  */
 import {
   type ElementRef,
   forwardRef,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef
@@ -29,6 +30,7 @@ import RNMMChatView, { NativeProps as RNMMChatViewProps, Commands as RNMMChatVie
 import { MobileMessagingReactNative, mobileMessaging } from '../index';
 
 type ChatException = MobileMessagingReactNative.ChatException;
+type ChatUIMode = MobileMessagingReactNative.ChatUIMode;
 
 export interface ChatViewHandle {
   /**
@@ -36,6 +38,13 @@ export interface ChatViewHandle {
    * @name showThreadsList
    */
   showThreadsList(): void;
+
+  /**
+   * Sets the color mode of the chat at runtime.
+   * On iOS this applies to the whole chat (same as `mobileMessaging.setUIMode`); on Android it applies to this attached view.
+   * @param mode Follow the system appearance ('auto') or force 'light' or 'dark'.
+   */
+  setUIMode(mode: ChatUIMode): void;
 
   /**
    * Sets the chat exception handler in case you want to intercept and
@@ -56,10 +65,23 @@ export interface ChatViewHandle {
 
 }
 
-export interface ChatViewProps extends RNMMChatViewProps { }
+export interface ChatViewProps extends RNMMChatViewProps {
+  /**
+   * iOS only. Called whenever it changes whether Back should navigate inside the embedded chat
+   * (true while a thread of a multithread widget is shown, false otherwise).
+   * Use it to route the host's Back action to showThreadsList() while chat can go back.
+   * Let other navigation actions proceed normally.
+   */
+  onBackHandlingChange?: (chatCanGoBack: boolean) => void;
+}
 
-const ChatView = forwardRef<ChatViewHandle, ChatViewProps>(({ sendButtonColor, style }, ref) => {
+// Chat view states (from inAppChat.viewStateChanged) in which Back navigates inside the chat.
+const CHAT_STATES_HANDLING_BACK = ['LOADING_THREAD', 'THREAD', 'CLOSED_THREAD'];
+
+const ChatView = forwardRef<ChatViewHandle, ChatViewProps>(({ sendButtonColor, style, onBackHandlingChange }, ref) => {
   const RNMMChatRef = useRef<ElementRef<typeof RNMMChatView>>(null);
+  const onBackHandlingChangeRef = useRef(onBackHandlingChange);
+  const observesBackHandling = onBackHandlingChange != null;
   const CHAT_EVENT_EXCEPTION_RECEIVED = "inAppChat.internal.exceptionReceived";
   let eventEmitter = new NativeEventEmitter(NativeModules.ReactNativeMobileMessaging);
   const isFabric = (global as any).nativeFabricUIManager != null;
@@ -78,7 +100,7 @@ const ChatView = forwardRef<ChatViewHandle, ChatViewProps>(({ sendButtonColor, s
 
   function dispatchCommand(
     viewRef: ElementRef<typeof RNMMChatView> | null,
-    command: 'add' | 'remove' | 'showThreadsList' | 'setExceptionHandler',
+    command: 'add' | 'remove' | 'showThreadsList' | 'setExceptionHandler' | 'setUIMode',
     params: any[] = [],
   ) {
     if (!viewRef) return;
@@ -89,6 +111,7 @@ const ChatView = forwardRef<ChatViewHandle, ChatViewProps>(({ sendButtonColor, s
         case 'add': RNMMChatViewCommands.add(viewRef); return;
         case 'remove': RNMMChatViewCommands.remove(viewRef); return;
         case 'showThreadsList': RNMMChatViewCommands.showThreadsList(viewRef); return;
+        case 'setUIMode': RNMMChatViewCommands.setUIMode(viewRef, params[0]); return;
         case 'setExceptionHandler': RNMMChatViewCommands.setExceptionHandler(viewRef, params[0]); return;
       }
       return;
@@ -97,7 +120,9 @@ const ChatView = forwardRef<ChatViewHandle, ChatViewProps>(({ sendButtonColor, s
     // Old architecture – use UIManager
     const handle = findNodeHandle(viewRef);
     if (!handle) return;
-    const config = UIManager.getViewManagerConfig('RNMMChatView');
+    const config = UIManager.getViewManagerConfig('RNMMChatView') as {
+      Commands?: Partial<Record<typeof command, number>>;
+    } | null;
     const id = config?.Commands?.[command];
     if (id == null) {
       console.warn(`[ChatView] Legacy command id not found for ${command}`);
@@ -117,6 +142,17 @@ const ChatView = forwardRef<ChatViewHandle, ChatViewProps>(({ sendButtonColor, s
       let chatViewRef = RNMMChatRef.current;
       if (!chatViewRef) return;
       dispatchCommand(chatViewRef, 'showThreadsList');
+    },
+
+    setUIMode(mode: ChatUIMode) {
+      if (!['auto', 'light', 'dark'].includes(mode)) {
+        throw new TypeError('Chat UI mode must be auto, light, or dark');
+      }
+      if (Platform.OS === 'ios') {
+        mobileMessaging.setUIMode(mode);
+        return;
+      }
+      dispatchCommand(RNMMChatRef.current, 'setUIMode', [mode]);
     },
 
     setExceptionHandler(
@@ -167,6 +203,30 @@ const ChatView = forwardRef<ChatViewHandle, ChatViewProps>(({ sendButtonColor, s
     }
 
   }));
+
+  useLayoutEffect(() => {
+    onBackHandlingChangeRef.current = onBackHandlingChange;
+  }, [onBackHandlingChange]);
+
+  useEffect(() => {
+    // iOS only: Android ChatView handles Back natively.
+    if (Platform.OS !== 'ios' || !observesBackHandling) return;
+
+    let chatCanGoBack = false;
+    const subscription = mobileMessaging.subscribe('inAppChat.viewStateChanged', (value: unknown) => {
+      if (value == null) return;
+      const viewState = String(value).split(',').pop()?.trim() ?? '';
+      const canGoBack = CHAT_STATES_HANDLING_BACK.includes(viewState);
+      if (canGoBack === chatCanGoBack) return;
+      chatCanGoBack = canGoBack;
+      onBackHandlingChangeRef.current?.(canGoBack);
+    });
+    return () => {
+      mobileMessaging.unsubscribe(subscription);
+      // The chat is gone, so it can no longer handle Back.
+      if (chatCanGoBack) onBackHandlingChangeRef.current?.(false);
+    };
+  }, [observesBackHandling]);
 
   useLayoutEffect(() => {
     // Not needed for iOS.

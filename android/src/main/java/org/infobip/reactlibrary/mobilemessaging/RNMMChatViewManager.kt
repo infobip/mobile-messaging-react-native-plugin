@@ -57,6 +57,11 @@ class RNMMChatViewManager(
         view.setExceptionHandler(isHandlerPresent, reactContext, Utils.getFragmentActivity(reactContext))
     }
 
+    override fun setUIMode(view: RNMMChatView, mode: String) {
+        RNMMLogger.i(TAG, "setUIMode()")
+        view.setUIMode(mode, Utils.getFragmentActivity(reactContext))
+    }
+
     override fun showThreadsList(view: RNMMChatView) {
         RNMMLogger.i(TAG, "showThreadsList()")
         view.showThreadsList(Utils.getFragmentActivity(reactContext))

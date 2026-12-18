@@ -7,8 +7,11 @@
 //
 
 import type {EmitterSubscription} from 'react-native';
+export {default as ChatView, ChatViewHandle, ChatViewProps} from './components/ChatView';
 
-declare namespace MobileMessagingReactNative {
+export declare namespace MobileMessagingReactNative {
+    export type ChatUIMode = 'auto' | 'light' | 'dark';
+
     export type OS = 'Android' | 'iOS';
     export type Gender = 'Male' | 'Female';
     export type Event = 'messageReceived' |
@@ -609,7 +612,8 @@ declare namespace MobileMessagingReactNative {
 
 
         /**
-         * Set custom style of In-app chat
+         * Set custom style of the legacy In-app chat design.
+         * @deprecated Legacy design only. Use the new design with setUIMode() instead.
          * @param customization various colors in hex format, texts, margins etc.
          * example:
          * {
@@ -621,7 +625,14 @@ declare namespace MobileMessagingReactNative {
         setChatCustomization(customization: ChatCustomization): void;
 
         /**
-         * Set widget theme for In-app chat messages
+         * Set the In-app chat color mode before opening chat on Android.
+         * On iOS, also updates the current chat. Use ChatViewHandle.setUIMode() for an attached Android ChatView.
+         */
+        setUIMode(mode: ChatUIMode): void;
+
+        /**
+         * Set widget theme for legacy In-app chat messages.
+         * @deprecated Legacy design only. Use the new design with setUIMode() instead.
          * @param widgetTheme the name of the existing widget theme to be applied to customize the chat messages.
          */
         setWidgetTheme(widgetTheme: string): void;
@@ -814,7 +825,7 @@ declare namespace MobileMessagingReactNative {
     }
 }
 
-declare var mobileMessaging: MobileMessagingReactNative.Api;
+export declare var mobileMessaging: MobileMessagingReactNative.Api;
 
 declare namespace WebRTCUI {
   import MobileMessagingError = MobileMessagingReactNative.MobileMessagingError;
@@ -854,3 +865,5 @@ declare namespace WebRTCUI {
     onError: (error: MobileMessagingError) => void
   ): void;
 }
+
+export declare const webRTCUI: typeof WebRTCUI;

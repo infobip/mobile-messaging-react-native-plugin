@@ -15,8 +15,10 @@ import android.view.ViewParent
 import android.widget.FrameLayout
 import androidx.fragment.app.FragmentActivity
 import org.infobip.mobile.messaging.chat.view.InAppChatFragment
+import org.infobip.mobile.messaging.chat.view.styles.InAppChatUiMode
 import org.infobip.mobile.messaging.chat.core.InAppChatException
 import com.facebook.react.bridge.ReactApplicationContext
+import java.util.Locale
 
 /**
  * RNMMChatView is a custom view that integrates the InAppChatFragment from the Infobip Mobile Messaging Chat SDK into a React Native application.
@@ -30,6 +32,7 @@ class RNMMChatView @JvmOverloads constructor(
 
     private var cachedFragment: InAppChatFragment? = null
     private var useCustomErrorHandler = false
+    private var uiMode: InAppChatUiMode? = null
 
     companion object {
         private const val TAG = "RNMMChatView"
@@ -49,6 +52,7 @@ class RNMMChatView @JvmOverloads constructor(
             if (useCustomErrorHandler && reactContext != null) {
                 fragment.errorsHandler = createErrorsHandler(reactContext)
             }
+            uiMode?.let { fragment.setUiMode(it) }
 
             val parent: ViewParent? = this.parent
             if (parent is ViewGroup) {
@@ -91,6 +95,18 @@ class RNMMChatView @JvmOverloads constructor(
                 fragment.showThreadList()
             } else {
                 RNMMLogger.e(TAG, "InAppChatFragment is null, cannot show threads list.")
+            }
+        }
+    }
+
+    fun setUIMode(mode: String, fragmentActivity: FragmentActivity?) {
+        runCatchingExceptions("setUIMode()", arrayOf(mode)) {
+            val fragment = getFragment(fragmentActivity)
+            val uiMode = InAppChatUiMode.valueOf(mode.uppercase(Locale.ROOT))
+            if (fragment != null && fragment.isAdded) {
+                fragment.setUiMode(uiMode)
+            } else {
+                this.uiMode = uiMode;
             }
         }
     }

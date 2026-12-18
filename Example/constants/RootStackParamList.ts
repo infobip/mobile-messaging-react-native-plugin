@@ -20,7 +20,6 @@ export type RootStackParamList = {
   ChatOptionsScreen: undefined;
   ChatViewScreen: undefined;
   ChatViewCustomLayoutScreen: undefined;
-  ChatViewMultithreadScreen: undefined;
   TestDeeplinkingScreen: undefined;
   TestDeeplinkingScreen2: undefined;
   InAppDisplayTestScreen: undefined;

@@ -35,7 +35,7 @@ type PersonalizeContext = MobileMessagingReactNative.PersonalizeContext;
 type MobileMessagingError = MobileMessagingReactNative.MobileMessagingError;
 type ChatViewScreenName = Extract<
   keyof RootStackParamList,
-  'ChatViewScreen' | 'ChatViewCustomLayoutScreen' | 'ChatViewMultithreadScreen'
+  'ChatViewScreen' | 'ChatViewCustomLayoutScreen'
 >;
 type Section = 'person' | 'chat' | 'calls' | 'more';
 
@@ -169,6 +169,7 @@ const ChatOptionsScreen: React.FC<ScreenProps<'ChatOptionsScreen'>> = ({
   navigation,
 }) => {
   const [form, setForm] = useState(emptyForm);
+  const [darkChatMode, setDarkChatMode] = useState(false);
   const [feedback, setFeedback] = useState<{
     section: Section;
     value: Feedback;
@@ -363,6 +364,14 @@ const ChatOptionsScreen: React.FC<ScreenProps<'ChatOptionsScreen'>> = ({
       <Card
         title="Open chat"
         description="The native chat screen, or ChatView embedded in your own React screens.">
+        <SwitchRow
+          label="Dark chat mode"
+          value={darkChatMode}
+          onValueChange={enabled => {
+            setDarkChatMode(enabled);
+            mobileMessaging.setUIMode(enabled ? 'dark' : 'light');
+          }}
+        />
         <Button title="Native chat screen" onPress={showNativeChat} />
         <Button
           variant="secondary"
@@ -373,11 +382,6 @@ const ChatOptionsScreen: React.FC<ScreenProps<'ChatOptionsScreen'>> = ({
           variant="secondary"
           title="ChatView in a custom layout"
           onPress={() => showChatView('ChatViewCustomLayoutScreen')}
-        />
-        <Button
-          variant="secondary"
-          title="ChatView with multiple threads"
-          onPress={() => showChatView('ChatViewMultithreadScreen')}
         />
         {noticeFor('chat')}
       </Card>

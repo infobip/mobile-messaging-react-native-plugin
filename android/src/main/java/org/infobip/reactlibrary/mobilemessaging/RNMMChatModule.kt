@@ -62,6 +62,11 @@ class RNMMChatModule(reactContext: ReactApplicationContext) : NativeRNMMChatSpec
         service.sendContextualData(data, multithreadStrategyFlag, onSuccess, onError)
     }
 
+    override fun setUIMode(mode: String) {
+        RNMMLogger.i(TAG, "setUIMode()")
+        service.setUIMode(mode)
+    }
+
     override fun setWidgetTheme(widgetTheme: String?) {
         RNMMLogger.i(TAG, "setWidgetTheme()")
         service.setWidgetTheme(widgetTheme)

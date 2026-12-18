@@ -64,6 +64,25 @@ public class RNMMChat: NSObject  {
         MobileMessaging.inAppChat?.resetMessageCounter()
     }
 
+    @objc(setUIMode:)
+    func setUIMode(modeName: String) {
+        let applyMode = {
+            MainActor.assumeIsolated {
+                switch modeName {
+                case "auto": MobileMessaging.inAppChat?.setUIMode(.auto)
+                case "light": MobileMessaging.inAppChat?.setUIMode(.light)
+                case "dark": MobileMessaging.inAppChat?.setUIMode(.dark)
+                default: break
+                }
+            }
+        }
+        if Thread.isMainThread {
+            applyMode()
+        } else {
+            DispatchQueue.main.sync(execute: applyMode)
+        }
+    }
+
     @objc(setWidgetTheme:)
     func setWidgetTheme(widgetTheme: String) {
         MMChatSettings.settings.widgetTheme = widgetTheme

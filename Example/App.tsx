@@ -30,7 +30,6 @@ import EventLogScreen from './screens/EventLogScreen';
 import ChatOptionsScreen from './screens/chat/ChatOptionsScreen';
 import ChatViewScreen from './screens/chat/ChatViewScreen';
 import ChatViewCustomLayoutScreen from './screens/chat/ChatViewCustomLayoutScreen';
-import ChatViewMultithreadScreen from './screens/chat/ChatViewMultithreadScreen';
 import TestDeeplinkingScreen from './screens/TestDeeplinkingScreen';
 import TestDeeplinkingScreen2 from './screens/TestDeeplinkingScreen2';
 import InAppDisplayTestScreen from './screens/InAppDisplayTestScreen';
@@ -145,11 +144,6 @@ const App: React.FC = () => {
           name="ChatViewCustomLayoutScreen"
           component={ChatViewCustomLayoutScreen}
           options={{title: 'ChatView in custom layout'}}
-        />
-        <Stack.Screen
-          name="ChatViewMultithreadScreen"
-          component={ChatViewMultithreadScreen}
-          options={{title: 'Multithread ChatView'}}
         />
         <Stack.Screen
           name="TestDeeplinkingScreen"

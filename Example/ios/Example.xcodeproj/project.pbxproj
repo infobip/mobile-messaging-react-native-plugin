@@ -1010,7 +1010,7 @@
 			repositoryURL = "https://github.com/infobip/mobile-messaging-sdk-ios.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 16.0.0;
+				minimumVersion = 16.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

@@ -59,7 +59,7 @@ repositories {
 }
 
 dependencies {
-    def mmVersion = '16.8.0'
+    def mmVersion = '16.9.0'
     implementation "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
     compileOnly "com.facebook.react:react-android:0.87.0"
     implementation "androidx.annotation:annotation:1.9.1"
@@ -70,7 +70,9 @@ dependencies {
     implementation 'com.google.android.gms:play-services-base:18.7.2'
 
     implementation "com.infobip:infobip-mobile-messaging-android-resources:$mmVersion@aar"
-    implementation "com.infobip:infobip-mobile-messaging-android-chat-sdk:$mmVersion@aar"
+    implementation("com.infobip:infobip-mobile-messaging-android-chat-sdk:$mmVersion@aar") {
+        transitive = true
+    }
     implementation "com.infobip:infobip-mobile-messaging-android-inbox-sdk:$mmVersion@aar"
     implementation("com.infobip:infobip-mobile-messaging-android-sdk:$mmVersion@aar") {
         transitive = true
